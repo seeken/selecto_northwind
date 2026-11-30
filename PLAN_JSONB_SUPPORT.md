@@ -74,7 +74,7 @@ end
 1. **Column path syntax**: Support dot notation for JSONB paths
    ```elixir
    # Filter by nested JSONB field
-   Selecto.configure(domain)
+   Selecto.configure!(domain)
    |> Selecto.filter({"attributes.color", "red"})
    |> Selecto.filter({"attributes.dimensions.length", %{gt: 10}})
    ```
@@ -282,7 +282,7 @@ Support these validation rules in JSONB schemas:
 
 JSONB validation errors should include full paths:
 ```elixir
-{:error, %SelectoUpdato.Error{
+{:error, %Selecto.Error{
   type: :validation,
   message: "Validation failed",
   details: %{
@@ -373,7 +373,7 @@ SelectoUpdato.new(ProductDomain.domain())
 |> SelectoUpdato.execute(Repo)
 
 # Query with JSONB filter
-Selecto.configure(ProductDomain.domain())
+Selecto.configure!(ProductDomain.domain())
 |> Selecto.filter({"attributes.color", "red"})
 |> Selecto.filter({"attributes.size", %{in: ["M", "L"]}})
 |> Selecto.select(["id", "name", "attributes.color"])

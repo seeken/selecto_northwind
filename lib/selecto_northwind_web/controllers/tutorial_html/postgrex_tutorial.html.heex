@@ -56,8 +56,8 @@
 defp deps do
   [
     # ...existing deps...
-    {:selecto, "~> 0.4.8"},
-    {:selecto_db_postgresql, "~> 0.4.5"},
+    {:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722"},
+    {:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "2e053b2ff85439c212dc5c4887c3dda51db7d6fa"},
     {:selecto_components, "~> 0.4.9"},
     {:selecto_mix, "~> 0.4.7", only: [:dev, :test]}
   ]
@@ -203,7 +203,7 @@ end</code></pre>
       <pre><code class="language-elixir" phx-no-curly-interpolation>domain = SelectoNorthwind.SelectoDomains.ProductDomain.domain()
 
 selecto =
-  Selecto.configure(domain, SelectoNorthwind.Database,
+  Selecto.configure!(domain, SelectoNorthwind.Database,
     adapter: SelectoDBPostgreSQL.Adapter
   )</code></pre>
 
@@ -244,7 +244,7 @@ curl http://localhost:4000/products_selecto/query-contract.json</code></pre>
       </p>
 
       <h3 class="text-xl font-semibold">Tag join regression check</h3>
-      <pre><code class="language-bash">mix run -e 'domain = SelectoNorthwind.SelectoDomains.ProductDomain.domain(); selecto = Selecto.configure(domain, SelectoNorthwind.Database, adapter: SelectoDBPostgreSQL.Adapter) |> Selecto.select(["id", "tags.name"]); IO.inspect(Selecto.to_sql(selecto))'</code></pre>
+      <pre><code class="language-bash">mix run -e 'domain = SelectoNorthwind.SelectoDomains.ProductDomain.domain(); selecto = Selecto.configure!(domain, SelectoNorthwind.Database, adapter: SelectoDBPostgreSQL.Adapter) |> Selecto.select(["id", "tags.name"]); IO.inspect(Selecto.to_sql(selecto))'</code></pre>
 
       <div class="rounded-lg border border-success/30 bg-success/10 p-4 text-sm">
         Expected SQL includes `LEFT JOIN product_tags` and does not include `tag_tags`.

@@ -6,8 +6,8 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     response = html_response(conn, 200)
 
     assert response =~ ~s(href="/tutorial/postgrex")
-    assert response =~ ~s({:selecto, "~> 0.4.8"})
-    assert response =~ ~s({:selecto_db_postgresql, "~> 0.4.5"})
+    assert response =~ ~s({:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722"})
+    assert response =~ ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "2e053b2ff85439c212dc5c4887c3dda51db7d6fa"})
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
     assert response =~ ~s({:selecto_mix, "~> 0.4.7")
     assert response =~ "config :selecto, default_adapter: SelectoDBPostgreSQL.Adapter"
@@ -15,9 +15,9 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     assert response =~ "mix selecto.components.integrate\nmix assets.setup\nmix assets.build"
 
     assert response =~
-             "Selecto.configure(Repo, adapter: SelectoDBPostgreSQL.Adapter)"
+             "Selecto.configure!(Repo, adapter: SelectoDBPostgreSQL.Adapter)"
 
-    refute response =~ "Selecto.configure(Repo)"
+    refute response =~ "Selecto.configure!(Repo)"
   end
 
   test "GET /tutorial/postgrex renders the non-Ecto walkthrough", %{conn: conn} do
@@ -27,17 +27,17 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     assert response =~ "Selecto without Ecto Schemas"
     assert response =~ "mix selecto.gen.domain"
     assert response =~ "mix selecto.setup"
-    assert response =~ ~s({:selecto, "~> 0.4.8"})
-    assert response =~ ~s({:selecto_db_postgresql, "~> 0.4.5"})
+    assert response =~ ~s({:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722"})
+    assert response =~ ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "2e053b2ff85439c212dc5c4887c3dda51db7d6fa"})
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
     assert response =~ ~s({:selecto_mix, "~> 0.4.7")
     assert response =~ "config :selecto, default_adapter: SelectoDBPostgreSQL.Adapter"
     assert response =~ "mix selecto.components.integrate\nmix assets.setup\nmix assets.build"
 
     assert response =~
-             "Selecto.configure(domain, SelectoNorthwind.Database, adapter: SelectoDBPostgreSQL.Adapter)"
+             "Selecto.configure!(domain, SelectoNorthwind.Database, adapter: SelectoDBPostgreSQL.Adapter)"
 
-    refute response =~ "Selecto.configure(domain, SelectoNorthwind.Database)"
+    refute response =~ "Selecto.configure!(domain, SelectoNorthwind.Database)"
     refute response =~ "selecto_postgrex_mix"
   end
 end

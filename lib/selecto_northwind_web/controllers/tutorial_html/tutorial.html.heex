@@ -75,8 +75,8 @@ mix setup</code></pre>
 defp deps do
   [
     # ...existing deps...
-    {:selecto, "~> 0.4.8"},
-    {:selecto_db_postgresql, "~> 0.4.5"},
+    {:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722"},
+    {:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "2e053b2ff85439c212dc5c4887c3dda51db7d6fa"},
     {:selecto_components, "~> 0.4.9"},
     {:selecto_mix, "~> 0.4.7", only: [:dev, :test]}
   ]
@@ -260,7 +260,7 @@ end</code></pre>
       <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
         Copy/paste in your terminal
       </p>
-      <pre><code class="language-bash">mix run -e 'alias SelectoNorthwind.Repo; s = SelectoNorthwind.SelectoDomains.ProductDomain.domain() |> Selecto.configure(Repo, adapter: SelectoDBPostgreSQL.Adapter) |> Selecto.select(["id", "tags.name"]); IO.inspect(Selecto.to_sql(s))'</code></pre>
+      <pre><code class="language-bash">mix run -e 'alias SelectoNorthwind.Repo; s = SelectoNorthwind.SelectoDomains.ProductDomain.domain() |> Selecto.configure!(Repo, adapter: SelectoDBPostgreSQL.Adapter) |> Selecto.select(["id", "tags.name"]); IO.inspect(Selecto.to_sql(s))'</code></pre>
 
       <div class="rounded-lg border border-success/30 bg-success/10 p-4 text-sm">
         Expected output includes `LEFT JOIN product_tags` and does not include `tag_tags`.
