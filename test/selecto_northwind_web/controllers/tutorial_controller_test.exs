@@ -7,7 +7,7 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
 
     assert response =~ ~s(href="/tutorial/postgrex")
     assert response =~ ~s({:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722"})
-    assert response =~ ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "2e053b2ff85439c212dc5c4887c3dda51db7d6fa"})
+    assert response =~ ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "f3b945976a284d4167f25de625b50f6fb0893063"})
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
     assert response =~ ~s({:selecto_mix, "~> 0.4.7")
     assert response =~ "config :selecto, default_adapter: SelectoDBPostgreSQL.Adapter"
@@ -28,7 +28,7 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     assert response =~ "mix selecto.gen.domain"
     assert response =~ "mix selecto.setup"
     assert response =~ ~s({:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722"})
-    assert response =~ ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "2e053b2ff85439c212dc5c4887c3dda51db7d6fa"})
+    assert response =~ ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "f3b945976a284d4167f25de625b50f6fb0893063"})
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
     assert response =~ ~s({:selecto_mix, "~> 0.4.7")
     assert response =~ "config :selecto, default_adapter: SelectoDBPostgreSQL.Adapter"
