@@ -6,7 +6,7 @@
       <h1 class="mb-2 text-3xl font-bold">Selecto without Ecto Schemas</h1>
       <p class="text-secondary-content/85">
         Introspect Northwind directly, run through a named Postgrex connection, and generate the
-        complete SelectoComponents LiveView.
+        complete SelectoViews Explorer LiveView.
       </p>
     </div>
   </div>
@@ -49,17 +49,18 @@
     >
       <h2 class="text-2xl font-bold">1) Add the Selecto Packages</h2>
       <p class="text-base-content/75">
-        Start after the baseline `mix setup`, then add the released Selecto packages from Hex.pm.
+        Start after the baseline `mix setup`, then add these matching runtime and generator pins.
       </p>
 
       <pre><code class="language-elixir" phx-no-curly-interpolation># mix.exs
 defp deps do
   [
     # ...existing deps...
-    {:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722"},
+    {:selecto, github: "seeken/selecto", ref: "535c2d16f8bfc447e12cb33f5aae7e95891d2722", override: true},
     {:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "f3b945976a284d4167f25de625b50f6fb0893063"},
+    {:selecto_views, github: "seeken/selecto_views", ref: "4b0b7ce2994851338e8028b3e87a6d914ae02857"},
     {:selecto_components, "~> 0.4.9"},
-    {:selecto_mix, "~> 0.4.7", only: [:dev, :test]}
+    {:selecto_mix, github: "seeken/selecto_mix", ref: "b807c03425f0d219e08172bebc29ed8372f0d27d", only: [:dev, :test]}
   ]
 end</code></pre>
 
@@ -68,6 +69,7 @@ config :selecto, default_adapter: SelectoDBPostgreSQL.Adapter</code></pre>
 
       <pre><code class="language-bash">mix deps.get
 mix compile
+mix selecto.views.integrate
 mix selecto.components.integrate
 mix assets.setup
 mix assets.build</code></pre>
@@ -78,8 +80,8 @@ mix assets.build</code></pre>
           generator and is only needed in development and test.
         </p>
         <p>
-          The default adapter also keeps released-generator output compatible with Selecto 0.5's
-          fail-closed adapter resolution. `mix assets.setup` runs npm automatically after the
+          The pinned generator constructs a registered domain using the named connection and
+          explicit adapter. `mix assets.setup` runs npm automatically after the
           integration task creates `assets/package.json`.
         </p>
       </div>
@@ -114,11 +116,12 @@ end</code></pre>
     </section>
 
     <section id="generate" class="scroll-mt-6 space-y-4 rounded-lg bg-base-100 p-6 shadow">
-      <h2 class="text-2xl font-bold">3) Generate the Domain, LiveView, and Saved Views</h2>
+      <h2 class="text-2xl font-bold">3) Generate the Domain and LiveView</h2>
       <p class="text-base-content/75">
-        One `selecto.gen.domain` call now creates the table-backed domain, overlay, complete
-        SelectoComponents LiveView, and PostgreSQL saved-view implementation. Apply its generated
-        SQL with the shared setup task afterward.
+        One `selecto.gen.domain` call creates the table-backed domain, overlay, and
+        SelectoViews Explorer LiveView. The host supplies saved queries through
+        `SelectoViews.SavedQueries`. Run `mix selecto.setup` separately only when the host
+        maintains a directory of SQL files to apply.
       </p>
 
       <pre><code class="language-bash">export DATABASE_URL="postgres://postgres:postgres@localhost:5432/selecto_northwind_dev"
@@ -134,14 +137,8 @@ mix selecto.gen.domain \
   --expand-star suppliers:company_name \
   --expand-tag tags:name \
   --live \
-  --saved-views \
   --path /products_selecto \
-  --yes
-
-mix selecto.setup \
-  --adapter postgresql \
-  --database-url "$DATABASE_URL" \
-  --sql-dir priv/sql</code></pre>
+  --yes</code></pre>
 
       <div class="rounded-lg border border-info/30 bg-info/10 p-4 text-sm">
         Keep the database table names plural. `--connection-name` is the runtime process name;
@@ -200,10 +197,11 @@ end</code></pre>
         should not need to hand-edit it.
       </p>
 
-      <pre><code class="language-elixir" phx-no-curly-interpolation>domain = SelectoNorthwind.SelectoDomains.ProductDomain.domain()
-
-selecto =
-  Selecto.configure!(domain, SelectoNorthwind.Database,
+      <pre><code class="language-elixir" phx-no-curly-interpolation>selecto =
+  Selecto.configure_registered!(
+    SelectoNorthwind.SelectoDomains.ProductDomain.domain_id(),
+    SelectoNorthwind.Database,
+    registry: SelectoNorthwind.SelectoDomains.ProductDomain,
     adapter: SelectoDBPostgreSQL.Adapter
   )</code></pre>
 
@@ -214,8 +212,6 @@ selecto =
           <li>- `lib/selecto_northwind/selecto_domains/overlays/products_domain_overlay.ex`</li>
           <li>- `lib/selecto_northwind_web/product_live.ex`</li>
           <li>- `lib/selecto_northwind_web/product_live.html.heex`</li>
-          <li>- `lib/selecto_northwind/saved_view_context.ex`</li>
-          <li>- `priv/sql/create_saved_views.sql`</li>
         </ul>
       </div>
 
