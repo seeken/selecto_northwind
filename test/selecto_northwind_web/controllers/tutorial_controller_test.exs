@@ -70,4 +70,49 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     refute response =~ "Selecto.configure!(domain, SelectoNorthwind.Database)"
     refute response =~ "selecto_postgrex_mix"
   end
+
+  for path <- ["/tutorial", "/tutorial/postgrex"] do
+    test "GET #{path} keeps examples compatible with the generated Explorer host", %{conn: conn} do
+      document =
+        conn
+        |> get(unquote(path))
+        |> html_response(200)
+        |> LazyHTML.from_document()
+
+      examples = document |> LazyHTML.query("pre code") |> LazyHTML.text()
+
+      for legacy_wiring <- [
+            "get_initial_state(",
+            "get_view_names(",
+            "filter_sets_adapter:",
+            "saved_view_module:",
+            "saved_view_config_module:",
+            "--saved-views",
+            "--enable-modal"
+          ] do
+        refute examples =~ legacy_wiring,
+               "#{unquote(path)} still requires unsupported host wiring: #{legacy_wiring}"
+      end
+    end
+  end
+
+  test "GET /tutorial configures Explorer defaults using generated host assigns", %{conn: conn} do
+    document = conn |> get(~p"/tutorial") |> html_response(200) |> LazyHTML.from_document()
+    template = document |> LazyHTML.query("#explorer-template code") |> LazyHTML.text()
+
+    assert template =~ "module={SelectoViews.Explorer}"
+    assert template =~ ~s(id="product-explorer")
+    assert template =~ "selecto={@selecto}"
+    assert template =~ "params={@params}"
+    assert template =~ ~s(default_fields: ["id", "product_name", "unit_price"])
+    assert template =~ "default_limit: 25"
+    assert template =~ "query_params: true"
+
+    assigns = Regex.scan(~r/@([a-z_]+)/, template, capture: :all_but_first) |> List.flatten()
+    assert Enum.sort(Enum.uniq(assigns)) == ["flash", "params", "selecto"]
+
+    sharing = document |> LazyHTML.query("#step-4") |> LazyHTML.text()
+    assert sharing =~ "Permalink"
+    assert sharing =~ "bookmark"
+  end
 end

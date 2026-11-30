@@ -192,9 +192,11 @@ end</code></pre>
       class="scroll-mt-6 space-y-4 rounded-lg bg-base-100 p-6 shadow"
     >
       <h2 class="text-2xl font-bold">5) Check the Generated Boundary</h2>
-      <p class="text-base-content/75">
+      <p class="text-base-content/75" phx-no-curly-interpolation>
         The generated LiveView already configures Selecto with the named Postgrex connection. You
-        should not need to hand-edit it.
+        should not need to hand-edit it. Explorer owns query state and event handling; configure
+        defaults through the component template's `options` attribute and use its Permalink link
+        to share applied queries. Keep `params={@params}` and `query_params: true` in that template.
       </p>
 
       <pre><code class="language-elixir" phx-no-curly-interpolation>selecto =

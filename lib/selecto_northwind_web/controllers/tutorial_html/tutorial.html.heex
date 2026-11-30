@@ -29,11 +29,11 @@
         <a href="#step-1" class="link link-hover">Step 1: Dependencies</a>
         <a href="#step-2" class="link link-hover">Step 2: Products Domain</a>
         <a href="#tags-bug" class="link link-hover">Tags Regression Check</a>
-        <a href="#step-3" class="link link-hover">Step 3: Overlay Click Handler</a>
-        <a href="#step-4" class="link link-hover">Step 4: Saved Filter Sets</a>
+        <a href="#step-3" class="link link-hover">Step 3: Explorer Defaults</a>
+        <a href="#step-4" class="link link-hover">Step 4: Share a Query</a>
         <a href="#step-5" class="link link-hover">Step 5: Documentation</a>
         <a href="#step-6" class="link link-hover">Step 6: Live Dashboard</a>
-        <a href="#step-7" class="link link-hover">Step 7: Saved View Configs</a>
+        <a href="#step-7" class="link link-hover">Step 7: Saved Query Storage</a>
         <a href="#step-8" class="link link-hover">Step 8: More Domains</a>
         <a href="#step-9" class="link link-hover">Step 9: Parameterized Joins</a>
         <a href="#branches" class="link link-hover">Branch Workflow</a>
@@ -155,8 +155,8 @@ Next steps:
         Generate the Product domain and LiveView. The current generator mounts
         `SelectoViews.Explorer`; saved queries are supplied by the host through
         `SelectoViews.SavedQueries`. This is the
-        first full Selecto example in the tutorial, so it creates the persistence layer, the
-        domain config, and the interactive UI entry point.
+        first full Selecto example in the tutorial, so it creates the
+        domain config and the interactive UI entry point.
       </p>
 
       <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
@@ -259,80 +259,55 @@ end</code></pre>
     </section>
 
     <section id="step-3" class="bg-base-100 rounded-lg shadow p-6 space-y-4 scroll-mt-6">
-      <h2 class="text-2xl font-bold">Step 3: Add a Detail View Click Handler in the Overlay</h2>
+      <h2 class="text-2xl font-bold">Step 3: Configure Explorer Defaults</h2>
       <p class="text-base-content/75">
-        Keep the popup definition in the overlay so regeneration stays safe, then set the
-        detail view row-click action in the generated LiveView state. This is the first tutorial
-        step that shows the split between generated code and your long-lived customizations.
+        Configure the generated Explorer component in its template. The generated LiveView
+        supplies `selecto` and `params`; Explorer owns query state and event handling.
+        Set the initial detail columns and page size through its `options` attribute.
       </p>
 
       <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
-        Copy/paste into `lib/selecto_northwind/selecto_domains/overlays/product_domain_overlay.ex`
+        Replace the contents of `lib/selecto_northwind_web/product_live.html.heex`
       </p>
-      <pre><code class="language-elixir" phx-no-curly-interpolation># lib/selecto_northwind/selecto_domains/overlays/product_domain_overlay.ex
-defmodule SelectoNorthwind.SelectoDomains.Overlays.ProductDomainOverlay do
-  use Selecto.Config.OverlayDSL
+      <pre id="explorer-template"><code class="language-heex" phx-no-curly-interpolation>&lt;Layouts.app flash={@flash}&gt;
+  &lt;.live_component
+    module={SelectoViews.Explorer}
+    id="product-explorer"
+    selecto={@selecto}
+    params={@params}
+    options={[
+      title: "Products",
+      default_fields: ["id", "product_name", "unit_price"],
+      default_limit: 25,
+      max_limit: 100,
+      show_sql: false,
+      query_params: true,
+      stylesheet_href: "/selecto-views/selecto-views.css"
+    ]}
+  /&gt;
+&lt;/Layouts.app&gt;</code></pre>
 
-  defpopup :product_overview do
-    name("Product Overview")
-    description("Open the selected product in the built-in detail modal.")
-    required_fields([:id, :product_name, :unit_price])
-
-    payload(%{
-      title: ~S(Product #{{id}} - {{product_name}}),
-      size: :xl,
-      navigation_enabled: true
-    })
-  end
-end</code></pre>
-
-      <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
-        Copy/paste into `lib/selecto_northwind_web/product_live.ex`
+      <p class="text-sm text-base-content/70">
+        These defaults apply when the page opens without a shared query. Keep the generated
+        `product_live.ex` mount function as generated. Keep domain customizations in the overlay,
+        and review template customizations when regenerating the LiveView.
       </p>
-      <pre><code class="language-elixir" phx-no-curly-interpolation># lib/selecto_northwind_web/product_live.ex
-state =
-  get_initial_state(views, selecto)
-  |> put_in([:view_config, :views, :detail, :row_click_action], "product_overview")</code></pre>
-
-      <div class="rounded-lg border border-success/30 bg-success/10 p-4 text-sm">
-        With `--enable-modal`, detail rows can open the overlay immediately. Keeping the
-        popup in `product_domain_overlay.ex` means a later `mix selecto.gen.domain` run
-        can refresh the base domain without wiping your click handler behavior.
-      </div>
     </section>
 
     <section id="step-4" class="bg-base-100 rounded-lg shadow p-6 space-y-4 scroll-mt-6">
-      <h2 class="text-2xl font-bold">Step 4: Add Saved Filter Sets</h2>
+      <h2 class="text-2xl font-bold">Step 4: Share a Query with a Permalink</h2>
       <p class="text-base-content/75">
-        Filter sets are separate from saved views: they let the tutorial persist reusable
-        filter combinations in the Filters tab. This step gives users a lighter-weight way to
-        save just the filtering logic without saving the whole view.
+        Open `/products_selecto`, choose detail columns, add a filter or sort order, and run the
+        query. Use Explorer's Permalink link to copy the applied query URL, then bookmark it or
+        open it in a new tab. The generated host passes the URL parameters to Explorer, which
+        restores the query through its state parser.
       </p>
-
-      <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
-        Copy/paste in your terminal
+      <p class="text-sm text-base-content/70" phx-no-curly-interpolation>
+        Keep `params={@params}` and `query_params: true` in the component above. A bookmark stores
+        the query configuration; opening it runs the query against the current data. This workflow
+        needs no persistence generator. Optional host-owned saved-query storage is described in
+        Step 7.
       </p>
-      <pre><code class="language-bash">mix selecto.gen.filter_sets SelectoNorthwind --yes
-mix ecto.migrate</code></pre>
-
-      <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
-        Copy/paste into `lib/selecto_northwind_web/product_live.ex`
-      </p>
-      <pre><code class="language-elixir" phx-no-curly-interpolation># lib/selecto_northwind_web/product_live.ex
-demo_user_id = "northwind-demo"
-
-socket =
-  assign(socket,
-    filter_sets_adapter: SelectoNorthwind.FilterSets,
-    user_id: demo_user_id,
-    current_user_id: demo_user_id
-  )</code></pre>
-
-      <div class="rounded-lg border border-info/30 bg-info/10 p-4 text-sm">
-        Once `filter_sets_adapter` is assigned, `SelectoComponents.Form` renders the
-        built-in filter-set manager automatically. Use a stable demo user id in Northwind
-        until the tutorial grows an authentication layer.
-      </div>
     </section>
 
     <section id="step-5" class="bg-base-100 rounded-lg shadow p-6 space-y-4 scroll-mt-6">
@@ -348,9 +323,10 @@ socket =
       </p>
       <pre><code class="language-markdown">## Tutorial Extensions
 
-- Product overlay popup lives in `lib/selecto_northwind/selecto_domains/overlays/product_domain_overlay.ex`
-- Filter set persistence lives in `lib/selecto_northwind/filter_sets.ex`
-- Saved view configs live in `lib/selecto_northwind/saved_view_config_context.ex`
+- Domain customizations live in `lib/selecto_northwind/selecto_domains/overlays/product_domain_overlay.ex`
+- Explorer defaults live in `lib/selecto_northwind_web/product_live.html.heex`
+- Query configurations can be shared or bookmarked through Explorer permalinks
+- Optional saved-query storage is supplied by the host through `SelectoViews.SavedQueries`
 - Selecto metrics appear in `/dev/dashboard` after the dashboard step</code></pre>
 
       <p class="text-sm text-base-content/70">
@@ -363,8 +339,8 @@ socket =
       <h2 class="text-2xl font-bold">Step 6: Add a Live Dashboard Page</h2>
       <p class="text-base-content/75">
         Generate the Selecto LiveDashboard page so the tutorial also shows runtime health
-        for saved views, filter sets, and query activity. This gives you a fast operational view
-        into whether the persistence and telemetry pieces are present.
+        for query activity. Check the metrics emitted by the application as you exercise the
+        generated pages.
       </p>
 
       <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
@@ -379,41 +355,24 @@ socket =
     </section>
 
     <section id="step-7" class="bg-base-100 rounded-lg shadow p-6 space-y-4 scroll-mt-6">
-      <h2 class="text-2xl font-bold">Step 7: Add Saved View Configs for Column Sets</h2>
+      <h2 class="text-2xl font-bold">Step 7: Optional Saved Query Storage</h2>
       <p class="text-base-content/75">
-        `saved_views` stores the whole query state. `saved_view_configs` is the lighter-weight
-        companion for per-view presets such as selected columns, detail layouts, and graph options.
-        This is the step that makes "saved column sets" concrete in the UI.
+        Permalink bookmarks already work after Step 4. To offer named saved queries inside
+        Explorer, the host implements the `SelectoViews.SavedQueries` behaviour and supplies that
+        module through Explorer's `saved_queries` option. The generator leaves this storage
+        decision to the application.
       </p>
-
-      <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
-        Copy/paste in your terminal
+      <p class="text-base-content/75">
+        The behaviour requires `list/2` and `save/3`, with optional `delete/3`. Each receives the
+        component's `context` and Explorer id; saved entries contain an id, name, and canonical
+        query string. Implement storage and scope it to the application's users before enabling
+        the option. Pass the user context through the component's `context` attribute and keep
+        `query_params: true` enabled.
       </p>
-      <pre><code class="language-bash">mix selecto.gen.saved_view_configs SelectoNorthwind --yes
-mix ecto.migrate</code></pre>
-
-      <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
-        Copy/paste into the generated domain and LiveView
+      <p class="text-sm text-base-content/70">
+        This optional integration is application code beyond the generated walkthrough. Consult
+        `SelectoViews.SavedQueries` for the callback contracts before adding it.
       </p>
-      <pre><code class="language-elixir" phx-no-curly-interpolation># lib/selecto_northwind/selecto_domains/product_domain.ex
-use SelectoNorthwind.SavedViewContext
-use SelectoNorthwind.SavedViewConfigContext
-
-# lib/selecto_northwind_web/product_live.ex
-saved_views = SelectoNorthwind.SelectoDomains.ProductDomain.get_view_names(path)
-
-socket =
-  assign(socket,
-    saved_view_module: SelectoNorthwind.SelectoDomains.ProductDomain,
-    saved_view_context: path,
-    saved_view_config_module: SelectoNorthwind.SelectoDomains.ProductDomain,
-    available_saved_views: saved_views
-  )</code></pre>
-
-      <div class="rounded-lg border border-success/30 bg-success/10 p-4 text-sm">
-        After this wiring, the built-in View Configuration manager can save reusable column
-        sets for aggregate, detail, and graph modes without replacing the full saved-view flow.
-      </div>
     </section>
 
     <section id="step-8" class="bg-base-100 rounded-lg shadow p-6 space-y-4 scroll-mt-6">
@@ -428,15 +387,15 @@ socket =
       </p>
       <pre><code class="language-bash">mix selecto.gen.domain SelectoNorthwind.Sales.Customer \
   --expand-schemas orders,customer_types \
-  --live --saved-views --path /customers_selecto --yes
+  --live --path /customers_selecto --yes
 
 mix selecto.gen.domain SelectoNorthwind.Sales.Order \
   --expand-schemas order_details,shipper,employee,customer \
-  --live --saved-views --path /orders_selecto --yes
+  --live --path /orders_selecto --yes
 
 mix selecto.gen.domain SelectoNorthwind.Hr.Employee \
   --expand-schemas territories,orders \
-  --live --saved-views --path /employees_selecto --yes</code></pre>
+  --live --path /employees_selecto --yes</code></pre>
 
       <p class="text-sm text-base-content/70">
         Each command prints a LiveView route and query-contract endpoints. Add the LiveView routes
@@ -620,11 +579,11 @@ mix selecto.validate.parameterized_joins \
 git switch -c tutorial/step-2-products
 # generate product domain + route + verify
 
-git switch -c tutorial/step-3-product-overlay
-# add popup overlay + detail row click behavior
+git switch -c tutorial/step-3-explorer-defaults
+# configure component options in the generated template
 
-git switch -c tutorial/step-4-persistence
-# add filter sets + saved view configs
+git switch -c tutorial/step-4-query-sharing
+# verify a permalink restores the applied query
 
 git switch -c tutorial/step-5-dashboard
 # add docs + dashboard
@@ -640,7 +599,7 @@ git switch -c tutorial/step-9-parameterized-customer
       <h2 class="text-2xl font-bold">Verification</h2>
       <p class="text-base-content/75">
         End by checking the generated pages and the dashboard together. This confirms routing,
-        assets, persistence wiring, and dashboard integration all survived the full tutorial.
+        assets, Explorer defaults, shared query URLs, and dashboard integration survived the tutorial.
       </p>
       <p class="text-sm font-semibold uppercase tracking-wide text-base-content/60">
         Copy/paste in your terminal
