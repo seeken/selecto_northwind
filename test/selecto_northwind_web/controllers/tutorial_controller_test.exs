@@ -16,7 +16,7 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
 
     assert response =~
-             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "500112029c00d7f9b6d5b14fdb38b9a9a2ee180f", only: [:dev, :test]})
+             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "f62a756ff2ea5d3ccf99df307a754a3a62859652", only: [:dev, :test]})
 
     assert response =~
              ~s({:selecto_views, github: "seeken/selecto_views", ref: "6463f5c0bf244305e835f4359a6608a55c0bf420"})
@@ -53,7 +53,7 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
 
     assert response =~
-             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "500112029c00d7f9b6d5b14fdb38b9a9a2ee180f", only: [:dev, :test]})
+             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "f62a756ff2ea5d3ccf99df307a754a3a62859652", only: [:dev, :test]})
 
     assert response =~
              ~s({:selecto_views, github: "seeken/selecto_views", ref: "6463f5c0bf244305e835f4359a6608a55c0bf420"})
