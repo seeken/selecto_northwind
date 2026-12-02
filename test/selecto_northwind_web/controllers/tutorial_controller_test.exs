@@ -8,18 +8,18 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     assert response =~ ~s(href="/tutorial/postgrex")
 
     assert response =~
-             ~s({:selecto, github: "seeken/selecto", ref: "e9ed86463ce96aa94970988f725e0180a1abdda4", override: true})
+             ~s({:selecto, github: "seeken/selecto", ref: "a9353833a489a74c44ae92f626fd2d3f11b1576f", override: true})
 
     assert response =~
-             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "ed48076dc5e9f4bcf874910484dbbcc18e227914"})
+             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "bb60cc473eb5005d1fb44d49b2b7955ad25471a2"})
 
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
 
     assert response =~
-             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "63570e4e9e515b4204b9968012bb5db99edf6355", only: [:dev, :test]})
+             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "ee2b2fe291e17f63f9e4edf604be86b13998088d", only: [:dev, :test]})
 
     assert response =~
-             ~s({:selecto_views, github: "seeken/selecto_views", ref: "ae0d074d5eaeb3aa37c59974e161691019bb5490"})
+             ~s({:selecto_views, github: "seeken/selecto_views", ref: "03008eb20c393417282840ab5444c2b71e65c0b6"})
 
     refute response =~ ~s({:selecto_mix, "~> 0.4.7")
     assert response =~ "config :selecto, default_adapter: SelectoDBPostgreSQL.Adapter"
@@ -45,18 +45,18 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
     refute response =~ "--sql-dir priv/sql"
 
     assert response =~
-             ~s({:selecto, github: "seeken/selecto", ref: "e9ed86463ce96aa94970988f725e0180a1abdda4", override: true})
+             ~s({:selecto, github: "seeken/selecto", ref: "a9353833a489a74c44ae92f626fd2d3f11b1576f", override: true})
 
     assert response =~
-             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "ed48076dc5e9f4bcf874910484dbbcc18e227914"})
+             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "bb60cc473eb5005d1fb44d49b2b7955ad25471a2"})
 
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
 
     assert response =~
-             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "63570e4e9e515b4204b9968012bb5db99edf6355", only: [:dev, :test]})
+             ~s({:selecto_mix, github: "seeken/selecto_mix", ref: "ee2b2fe291e17f63f9e4edf604be86b13998088d", only: [:dev, :test]})
 
     assert response =~
-             ~s({:selecto_views, github: "seeken/selecto_views", ref: "ae0d074d5eaeb3aa37c59974e161691019bb5490"})
+             ~s({:selecto_views, github: "seeken/selecto_views", ref: "03008eb20c393417282840ab5444c2b71e65c0b6"})
 
     refute response =~ ~s({:selecto_mix, "~> 0.4.7")
     assert response =~ "config :selecto, default_adapter: SelectoDBPostgreSQL.Adapter"
