@@ -11,7 +11,7 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
              ~s({:selecto, github: "seeken/selecto", ref: "a9353833a489a74c44ae92f626fd2d3f11b1576f", override: true})
 
     assert response =~
-             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "c6e763c99871e5cc2239997e17025556ae9db8b4"})
+             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "88fdd223b8f73b5fa12419503c361593b5f246f0"})
 
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
 
@@ -48,7 +48,7 @@ defmodule SelectoNorthwindWeb.TutorialControllerTest do
              ~s({:selecto, github: "seeken/selecto", ref: "a9353833a489a74c44ae92f626fd2d3f11b1576f", override: true})
 
     assert response =~
-             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "c6e763c99871e5cc2239997e17025556ae9db8b4"})
+             ~s({:selecto_db_postgresql, github: "seeken/selecto_db_postgresql", ref: "88fdd223b8f73b5fa12419503c361593b5f246f0"})
 
     assert response =~ ~s({:selecto_components, "~> 0.4.9"})
 
